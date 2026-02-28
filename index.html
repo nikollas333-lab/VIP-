@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<title>MetLife 완전판매 모니터링</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect fill='%2300A94F' width='32' height='32' rx='8'/><text x='16' y='23' text-anchor='middle' fill='white' font-size='20' font-weight='900'>M</text></svg>">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --green: #00A94F;
+    --green-dark: #007A3D;
+    --green-light: #E6F7EE;
+    --green-glow: rgba(0,169,79,0.15);
+    --navy: #1A2744;
+    --slate: #475569;
+    --bg: #F1F4F8;
+    --card: #FFFFFF;
+    --border: #E2E8F0;
+    --radius: 16px;
+    --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--navy);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ═══════════ HEADER ═══════════ */
+  .header {
+    background: linear-gradient(135deg, #0B1929 0%, #1B3A5C 50%, #162D50 100%);
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    box-shadow: 0 2px 24px rgba(0,0,0,0.25);
+  }
+
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-icon {
+    width: 48px;
+    height: 48px;
+    background: var(--green);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 900;
+    color: white;
+    box-shadow: 0 4px 16px rgba(0,169,79,0.45);
+    flex-shrink: 0;
+  }
+
+  .logo-text .brand {
+    font-size: 19px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+
+  .logo-text .sub {
+    font-size: 10px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .header-stats {
+    display: flex;
+    gap: 24px;
+  }
+
+  .stat-item { text-align: center; }
+
+  .stat-num {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--green);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 9px;
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-top: 4px;
+  }
+
+  @media (max-width: 640px) {
+    .header-stats { display: none; }
+    .header-inner { padding: 12px 16px; }
+    .logo-icon { width: 40px; height: 40px; font-size: 20px; border-radius: 11px; }
+    .logo-text .brand { font-size: 16px; }
+  }
+
+  /* ═══════════ MAIN ═══════════ */
+  .main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 20px 80px;
+  }
+
+  @media (max-width: 640px) {
+    .main { padding: 16px 12px 60px; }
+  }
+
+  /* ═══════════ SELECT PANEL ═══════════ */
+  .panel {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: 0 1px 12px rgba(0,0,0,0.05);
+    padding: 28px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+  }
+
+  @media (max-width: 640px) {
+    .panel { padding: 20px 16px; border-radius: 14px; }
+  }
+
+  .panel-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--slate);
+    margin-bottom: 22px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .panel-title::before {
+    content: '';
+    width: 4px;
+    height: 20px;
+    background: var(--green);
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 20px;
+    align-items: end;
+  }
+
+  @media (max-width: 700px) {
+    .controls { grid-template-columns: 1fr; gap: 16px; }
+  }
+
+  .field { display: flex; flex-direction: column; gap: 8px; }
+
+  .field-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--slate);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* ═══════════ SEARCH ═══════════ */
+  .search-box { position: relative; }
+
+  .search-input {
+    width: 100%;
+    padding: 14px 46px 14px 46px;
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-size: 14px;
+    font-family: inherit;
+    font-weight: 500;
+    color: var(--navy);
+    transition: all 0.25s var(--ease);
+  }
+
+  .search-input::placeholder { color: #94A3B8; }
+
+  .search-input:focus {
+    outline: none;
+    border-color: var(--green);
+    box-shadow: 0 0 0 4px var(--green-glow);
+    background: #fff;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 18px;
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  .clear-btn {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: #CBD5E1;
+    border-radius: 50%;
+    font-size: 13px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 700;
+    transition: all 0.2s;
+  }
+
+  .clear-btn:hover { background: #94A3B8; }
+  .clear-btn.visible { display: flex; }
+
+  /* ═══════════ DROPDOWN ═══════════ */
+  .dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.14);
+    max-height: 440px;
+    overflow-y: auto;
+    z-index: 100;
+    display: none;
+    overscroll-behavior: contain;
+  }
+
+  .dropdown.open { display: block; animation: dropIn 0.2s var(--ease); }
+
+  @keyframes dropIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .dropdown::-webkit-scrollbar { width: 5px; }
+  .dropdown::-webkit-scrollbar-track { background: transparent; }
+  .dropdown::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 10px; }
+
+  .cat-header {
+    padding: 10px 18px 7px;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--green-dark);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    background: var(--green-light);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    border-bottom: 1px solid rgba(0,169,79,0.1);
+  }
+
+  .p-item {
+    padding: 13px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--navy);
+    cursor: pointer;
+    transition: all 0.15s var(--ease);
+    border-bottom: 1px solid #F8FAFC;
+  }
+
+  .p-item:last-child { border-bottom: none; }
+
+  .p-item:hover {
+    background: var(--green-light);
+    color: var(--green-dark);
+    padding-left: 24px;
+  }
+
+  .p-item.active {
+    background: var(--green);
+    color: white;
+  }
+
+  .p-item.active:hover { padding-left: 18px; }
+
+  .p-item .hl {
+    background: rgba(0,169,79,0.22);
+    border-radius: 3px;
+    padding: 1px 3px;
+  }
+
+  .p-item.active .hl {
+    background: rgba(255,255,255,0.3);
+  }
+
+  .no-match {
+    padding: 36px;
+    text-align: center;
+    color: #94A3B8;
+    font-size: 13px;
+  }
+
+  .no-match span { font-size: 28px; display: block; margin-bottom: 8px; }
+
+  /* ═══════════ TYPE TOGGLE ═══════════ */
+  .toggle-wrap {
+    display: flex;
+    background: var(--bg);
+    border-radius: 14px;
+    padding: 5px;
+    border: 2px solid var(--border);
+    gap: 4px;
+  }
+
+  .t-btn {
+    padding: 13px 28px;
+    border: none;
+    border-radius: 11px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s var(--ease);
+    background: transparent;
+    color: var(--slate);
+    white-space: nowrap;
+  }
+
+  .t-btn.on {
+    background: var(--green);
+    color: white;
+    box-shadow: 0 4px 16px rgba(0,169,79,0.35);
+  }
+
+  .t-btn:not(.on):hover {
+    background: var(--green-light);
+    color: var(--green-dark);
+  }
+
+  @media (max-width: 420px) {
+    .t-btn { padding: 12px 18px; font-size: 13px; }
+  }
+
+  /* ═══════════ RESULT CARD ═══════════ */
+  .result {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: 0 1px 12px rgba(0,0,0,0.05);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .result-bar {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: #FAFBFD;
+  }
+
+  .result-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .badge {
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  .badge-tel { background: #EEF2FF; color: #4338CA; }
+  .badge-emo { background: #FEF3C7; color: #B45309; }
+
+  /* ═══════════ IMAGE VIEWER ═══════════ */
+  .viewer {
+    position: relative;
+    overflow: auto;
+    max-height: 82vh;
+    -webkit-overflow-scrolling: touch;
+    background: #F7F8FA;
+  }
+
+  .viewer img {
+    width: 100%;
+    display: block;
+    transition: width 0.3s var(--ease);
+    min-height: 200px;
+  }
+
+  .viewer-tools {
+    position: sticky;
+    bottom: 14px;
+    float: right;
+    margin-right: 14px;
+    display: flex;
+    gap: 5px;
+    z-index: 10;
+  }
+
+  .v-btn {
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 12px;
+    background: rgba(0,0,0,0.6);
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: all 0.2s;
+    line-height: 1;
+  }
+
+  .v-btn:hover { background: rgba(0,0,0,0.78); }
+  .v-btn:active { transform: scale(0.9); }
+
+  .v-zoom {
+    width: auto;
+    padding: 0 14px;
+    height: 42px;
+    border-radius: 12px;
+    background: rgba(0,0,0,0.6);
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    pointer-events: none;
+    min-width: 56px;
+  }
+
+  /* ═══════════ EMPTY STATE ═══════════ */
+  .empty {
+    padding: 80px 40px;
+    text-align: center;
+  }
+
+  .empty-icon {
+    width: 96px;
+    height: 96px;
+    background: var(--green-light);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    font-size: 42px;
+  }
+
+  .empty h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 10px;
+  }
+
+  .empty p {
+    font-size: 13px;
+    color: var(--slate);
+    opacity: 0.6;
+    line-height: 1.8;
+  }
+
+  @media (max-width: 640px) {
+    .empty { padding: 50px 24px; }
+    .empty-icon { width: 72px; height: 72px; font-size: 34px; }
+  }
+
+  /* ═══════════ LOADING ═══════════ */
+  .loader {
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+    backdrop-filter: blur(3px);
+  }
+
+  .loader.show { display: flex; }
+
+  .dot-spin {
+    width: 44px;
+    height: 44px;
+    border: 4px solid var(--border);
+    border-top-color: var(--green);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-up { animation: fadeUp 0.3s var(--ease); }
+
+  /* ═══════════ FULLSCREEN MODAL ═══════════ */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.93);
+    z-index: 500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: zoom-out;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .modal.open { display: flex; animation: fadeIn 0.25s; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .modal img {
+    max-width: 95vw;
+    max-height: 94vh;
+    object-fit: contain;
+    border-radius: 6px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+  }
+
+  .modal-x {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+    color: white;
+    font-size: 26px;
+    cursor: pointer;
+    z-index: 501;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(8px);
+    transition: all 0.2s;
+  }
+
+  .modal-x:hover { background: rgba(255,255,255,0.28); transform: scale(1.08); }
+
+  /* ═══════════ DOWNLOAD BUTTON ═══════════ */
+  .dl-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s var(--ease);
+    box-shadow: 0 2px 10px rgba(0,169,79,0.25);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .dl-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 18px rgba(0,169,79,0.4);
+  }
+
+  .dl-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 1px 6px rgba(0,169,79,0.2);
+  }
+
+  .dl-btn .dl-icon {
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .dl-btn-viewer {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border-radius: 12px;
+    justify-content: center;
+    font-size: 20px;
+    background: rgba(0,169,79,0.85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  }
+
+  .dl-btn-viewer:hover {
+    background: rgba(0,169,79,1);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+  }
+
+  /* Download toast notification */
+  .dl-toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--navy);
+    color: white;
+    padding: 14px 28px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+    z-index: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    opacity: 0;
+    transition: all 0.4s var(--ease);
+    pointer-events: none;
+  }
+
+  .dl-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Modal download button */
+  .modal-dl {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 501;
+    padding: 14px 24px;
+    border-radius: 14px;
+    font-size: 14px;
+    background: var(--green);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+
+  .modal-dl:hover {
+    background: var(--green-dark);
+    box-shadow: 0 6px 28px rgba(0,0,0,0.5);
+  }
+
+  @media (max-width: 640px) {
+    .dl-btn { padding: 8px 14px; font-size: 12px; }
+    .dl-btn .dl-text { display: none; }
+    .dl-btn { padding: 8px 12px; }
+  }
+
+  /* ═══════════ FOOTER ═══════════ */
+  .foot {
+    text-align: center;
+    padding: 28px 20px;
+    font-size: 11px;
+    color: var(--slate);
+    opacity: 0.35;
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo-area">
+      <div class="logo-icon">M</div>
+      <div class="logo-text">
+        <div class="brand">완전판매 모니터링</div>
+        <div class="sub">MetLife Compliance Script</div>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="stat-item">
+        <div class="stat-num">26</div>
+        <div class="stat-label">상품</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">52</div>
+        <div class="stat-label">스크립트</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ══ MAIN ══ -->
+<main class="main">
+
+  <!-- SELECTION PANEL -->
+  <section class="panel">
+    <div class="panel-title">상품 및 모니터링 유형 선택</div>
+    <div class="controls">
+
+      <div class="field">
+        <div class="field-label">① 상품명 검색 / 선택</div>
+        <div class="search-box" id="searchBox">
+          <span class="search-icon">🔍</span>
+          <input type="text" class="search-input" id="si" placeholder="상품명을 입력하세요 (예: 종신, 변액, 연금, 달러...)" autocomplete="off">
+          <button class="clear-btn" id="cb" onclick="clearAll()">✕</button>
+          <div class="dropdown" id="dd"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">② 모니터링 유형</div>
+        <div class="toggle-wrap">
+          <button class="t-btn on" data-t="전화" onclick="setType(this)">📞 전화</button>
+          <button class="t-btn" data-t="E모니터링" onclick="setType(this)">📱 E-모니터링</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="result" id="resultCard">
+    <!-- empty state -->
+    <div class="empty" id="emptyEl">
+      <div class="empty-icon">📋</div>
+      <h3>상품을 선택해주세요</h3>
+      <p>검색창에서 상품명을 검색하거나<br>목록에서 상품을 선택하면<br>완전판매 모니터링 스크립트가 표시됩니다.</p>
+    </div>
+    <!-- content -->
+    <div id="contentEl" style="display:none;">
+      <div class="result-bar">
+        <span class="result-name" id="rName"></span>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span class="badge" id="rBadge"></span>
+          <button class="dl-btn" onclick="downloadImg()">
+            <span class="dl-icon">⬇</span>
+            <span class="dl-text">이미지 저장</span>
+          </button>
+        </div>
+      </div>
+      <div class="viewer" id="viewer">
+        <div class="loader" id="loader"><div class="dot-spin"></div></div>
+        <img id="rImg" alt="모니터링 스크립트" ondblclick="openModal()">
+        <div class="viewer-tools">
+          <button class="v-btn" onclick="zOut()" title="축소">−</button>
+          <div class="v-zoom" id="zLv">100%</div>
+          <button class="v-btn" onclick="zIn()" title="확대">+</button>
+          <button class="v-btn" onclick="openModal()" title="전체화면">⛶</button>
+          <button class="dl-btn dl-btn-viewer" onclick="downloadImg()" title="이미지 저장">⬇</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">※ 내부 교육용으로 고객에게 교부할 수 없습니다.</div>
+</main>
+
+<!-- FULLSCREEN MODAL -->
+<div class="modal" id="modal" onclick="closeModal()">
+  <button class="modal-x" onclick="closeModal()">✕</button>
+  <button class="dl-btn modal-dl" onclick="event.stopPropagation(); downloadImg();">
+    <span class="dl-icon">⬇</span>
+    <span>이미지 저장</span>
+  </button>
+  <img id="mImg" alt="스크립트 전체화면">
+</div>
+
+<!-- Download toast -->
+<div class="dl-toast" id="dlToast">
+  <span>✅</span>
+  <span id="dlToastMsg">다운로드 완료!</span>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+//  DATA — 26 products × 2 types = 52
+// ═══════════════════════════════════════
+const IMG = {
+  "무배당 변액유니버설 오늘의 종신보험 Plus": {
+    "전화": "images/03_무배당_변액유니버설_오늘의_종신보험_Plus_전화.jpg",
+    "E모니터링": "images/04_무배당_변액유니버설_오늘의_종신보험_Plus_E모니터링.jpg"
+  },
+  "무배당 변액유니버설 VIP 종신보험 Plus": {
+    "전화": "images/05_무배당_변액유니버설_VIP_종신보험_Plus_전화.jpg",
+    "E모니터링": "images/06_무배당_변액유니버설_VIP_종신보험_Plus_E모니터링.jpg"
+  },
+  "무배당 변액유니버설 모두의상속 종신보험": {
+    "전화": "images/07_무배당_변액유니버설_모두의상속_종신보험_전화.jpg",
+    "E모니터링": "images/08_무배당_변액유니버설_모두의상속_종신보험_E모니터링.jpg"
+  },
+  "무배당 미리받는 GI 변액종신보험 공감": {
+    "전화": "images/09_무배당_미리받는_GI_변액종신보험_공감_전화.jpg",
+    "E모니터링": "images/10_무배당_미리받는_GI_변액종신보험_공감_E모니터링.jpg"
+  },
+  "무배당 변액연금보험 동행": {
+    "전화": "images/11_무배당_변액연금보험_동행_전화.jpg",
+    "E모니터링": "images/12_무배당_변액연금보험_동행_E모니터링.jpg"
+  },
+  "무배당 키즈드림변액유니버설보험": {
+    "전화": "images/13_무배당_키즈드림변액유니버설보험_전화.jpg",
+    "E모니터링": "images/14_무배당_키즈드림변액유니버설보험_E모니터링.jpg"
+  },
+  "무배당 유니버설달러종신보험보증비용부과형": {
+    "전화": "images/15_무배당_유니버설달러종신보험보증비용부과형_전화.jpg",
+    "E모니터링": "images/16_무배당_유니버설달러종신보험보증비용부과형_E모니터링.jpg"
+  },
+  "무배당 백만인을 위한 달러종신보험저해약환급금형": {
+    "전화": "images/17_무배당_백만인을_위한_달러종신보험저해약환급금형_전화.jpg",
+    "E모니터링": "images/18_무배당_백만인을_위한_달러종신보험저해약환급금형_E모니터링.jpg"
+  },
+  "무배당 달러리더스정기보험 달러경영인정기보험": {
+    "전화": "images/19_무배당_달러리더스정기보험_달러경영인정기보험_전화.jpg",
+    "E모니터링": "images/20_무배당_달러리더스정기보험_달러경영인정기보험_E모니터링.jpg"
+  },
+  "무배당 간편가입 달러리더스정기보험 달러경영인정기보험": {
+    "전화": "images/21_무배당_간편가입_달러리더스정기보험_달러경영인정기보험_전화.jpg",
+    "E모니터링": "images/22_무배당_간편가입_달러리더스정기보험_달러경영인정기보험_E모니터링.jpg"
+  },
+  "무배당 미리받는 GI 종신보험저해약환급금형": {
+    "전화": "images/23_무배당_미리받는_GI_종신보험저해약환급금형_전화.jpg",
+    "E모니터링": "images/24_무배당_미리받는_GI_종신보험저해약환급금형_E모니터링.jpg"
+  },
+  "무배당 모두의종신보험저해약환급금형": {
+    "전화": "images/25_무배당_모두의종신보험저해약환급금형_전화.jpg",
+    "E모니터링": "images/26_무배당_모두의종신보험저해약환급금형_E모니터링.jpg"
+  },
+  "무배당 백만인을 위한 종신보험저해약환급금형": {
+    "전화": "images/27_무배당_백만인을_위한_종신보험저해약환급금형_전화.jpg",
+    "E모니터링": "images/28_무배당_백만인을_위한_종신보험저해약환급금형_E모니터링.jpg"
+  },
+  "무배당 백만인을 위한 종신보험 Plus저해약환급금형": {
+    "전화": "images/29_무배당_백만인을_위한_종신보험_Plus저해약환급금형_전화.jpg",
+    "E모니터링": "images/30_무배당_백만인을_위한_종신보험_Plus저해약환급금형_E모니터링.jpg"
+  },
+  "무배당 실속있는더블종신보험저해약환급금형": {
+    "전화": "images/31_무배당_실속있는더블종신보험저해약환급금형_전화.jpg",
+    "E모니터링": "images/32_무배당_실속있는더블종신보험저해약환급금형_E모니터링.jpg"
+  },
+  "무배당 더해주고 채워주는 정기보험": {
+    "전화": "images/33_무배당_더해주고_채워주는_정기보험_전화.jpg",
+    "E모니터링": "images/34_무배당_더해주고_채워주는_정기보험_E모니터링.jpg"
+  },
+  "무배당 프라임리더스 정기보험": {
+    "전화": "images/35_무배당_프라임리더스_정기보험_전화.jpg",
+    "E모니터링": "images/36_무배당_프라임리더스_정기보험_E모니터링.jpg"
+  },
+  "무배당 Honors 경영인정기보험": {
+    "전화": "images/37_무배당_Honors_경영인정기보험_전화.jpg",
+    "E모니터링": "images/38_무배당_Honors_경영인정기보험_E모니터링.jpg"
+  },
+  "무배당 노후애간병보험": {
+    "전화": "images/39_무배당_노후애간병보험_전화.jpg",
+    "E모니터링": "images/40_무배당_노후애간병보험_E모니터링.jpg"
+  },
+  "무배당 아이사랑 첫보험": {
+    "전화": "images/41_무배당_아이사랑_첫보험_전화.jpg",
+    "E모니터링": "images/42_무배당_아이사랑_첫보험_E모니터링.jpg"
+  },
+  "무배당 360 종합보장보험무해약환급금형": {
+    "전화": "images/43_무배당_360_종합보장보험무해약환급금형_전화.jpg",
+    "E모니터링": "images/44_무배당_360_종합보장보험무해약환급금형_E모니터링.jpg"
+  },
+  "무배당 간편가입 360 종합보장보험갱신형": {
+    "전화": "images/45_무배당_간편가입_360_종합보장보험갱신형_전화.jpg",
+    "E모니터링": "images/46_무배당_간편가입_360_종합보장보험갱신형_E모니터링.jpg"
+  },
+  "무배당 360 암보험갱신형": {
+    "전화": "images/47_무배당_360_암보험갱신형_전화.jpg",
+    "E모니터링": "images/48_무배당_360_암보험갱신형_E모니터링.jpg"
+  },
+  "무배당 세이프초이스 연금보험": {
+    "전화": "images/49_무배당_세이프초이스_연금보험_전화.jpg",
+    "E모니터링": "images/50_무배당_세이프초이스_연금보험_E모니터링.jpg"
+  },
+  "무배당 오늘의 연금보험": {
+    "전화": "images/51_무배당_오늘의_연금보험_전화.jpg",
+    "E모니터링": "images/52_무배당_오늘의_연금보험_E모니터링.jpg"
+  },
+  "무배당 오늘의 달러연금보험": {
+    "전화": "images/53_무배당_오늘의_달러연금보험_전화.jpg",
+    "E모니터링": "images/54_무배당_오늘의_달러연금보험_E모니터링.jpg"
+  }
+};
+
+// ═══════════════════════════════════════
+//  CATEGORIES — 8 groups
+// ═══════════════════════════════════════
+const CAT = {
+  "변액 종신보험": [
+    "무배당 변액유니버설 오늘의 종신보험 Plus",
+    "무배당 변액유니버설 VIP 종신보험 Plus",
+    "무배당 변액유니버설 모두의상속 종신보험",
+    "무배당 미리받는 GI 변액종신보험 공감"
+  ],
+  "변액 연금 / 유니버설": [
+    "무배당 변액연금보험 동행",
+    "무배당 키즈드림변액유니버설보험"
+  ],
+  "달러 보험": [
+    "무배당 유니버설달러종신보험보증비용부과형",
+    "무배당 백만인을 위한 달러종신보험저해약환급금형",
+    "무배당 달러리더스정기보험 달러경영인정기보험",
+    "무배당 간편가입 달러리더스정기보험 달러경영인정기보험",
+    "무배당 오늘의 달러연금보험"
+  ],
+  "종신보험 (저해약환급금형)": [
+    "무배당 미리받는 GI 종신보험저해약환급금형",
+    "무배당 모두의종신보험저해약환급금형",
+    "무배당 백만인을 위한 종신보험저해약환급금형",
+    "무배당 백만인을 위한 종신보험 Plus저해약환급금형",
+    "무배당 실속있는더블종신보험저해약환급금형"
+  ],
+  "정기보험": [
+    "무배당 더해주고 채워주는 정기보험",
+    "무배당 프라임리더스 정기보험",
+    "무배당 Honors 경영인정기보험"
+  ],
+  "건강 / 간병 / 아이보험": [
+    "무배당 노후애간병보험",
+    "무배당 아이사랑 첫보험"
+  ],
+  "종합보장 / 암보험": [
+    "무배당 360 종합보장보험무해약환급금형",
+    "무배당 간편가입 360 종합보장보험갱신형",
+    "무배당 360 암보험갱신형"
+  ],
+  "연금보험": [
+    "무배당 세이프초이스 연금보험",
+    "무배당 오늘의 연금보험"
+  ]
+};
+
+// ═══════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════
+let picked = null;
+let monType = '전화';
+let zoom = 100;
+
+// ═══════════════════════════════════════
+//  DOM
+// ═══════════════════════════════════════
+const si = document.getElementById('si');
+const cb = document.getElementById('cb');
+const dd = document.getElementById('dd');
+
+// ── Render dropdown ──
+function renderDD(q) {
+  dd.innerHTML = '';
+  const norm = (q || '').replace(/\s/g, '').toLowerCase();
+  let count = 0;
+
+  for (const [cat, list] of Object.entries(CAT)) {
+    const hits = list.filter(n => n.replace(/\s/g, '').toLowerCase().includes(norm));
+    if (!hits.length) continue;
+    count += hits.length;
+
+    const h = document.createElement('div');
+    h.className = 'cat-header';
+    h.textContent = cat + ' (' + hits.length + ')';
+    dd.appendChild(h);
+
+    hits.forEach(name => {
+      const el = document.createElement('div');
+      el.className = 'p-item' + (name === picked ? ' active' : '');
+      if (q) {
+        const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+        el.innerHTML = name.replace(re, '<span class="hl">$1</span>');
+      } else {
+        el.textContent = name;
+      }
+      el.addEventListener('click', () => pick(name));
+      dd.appendChild(el);
+    });
+  }
+
+  if (!count) {
+    dd.innerHTML = '<div class="no-match"><span>🔍</span>검색 결과가 없습니다</div>';
+  }
+
+  dd.classList.add('open');
+}
+
+// ── Events ──
+si.addEventListener('focus', () => renderDD(si.value));
+si.addEventListener('input', () => {
+  cb.classList.toggle('visible', si.value.length > 0);
+  renderDD(si.value);
+});
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('#searchBox')) dd.classList.remove('open');
+});
+
+function clearAll() {
+  si.value = '';
+  cb.classList.remove('visible');
+  picked = null;
+  document.getElementById('emptyEl').style.display = '';
+  document.getElementById('contentEl').style.display = 'none';
+  si.focus();
+}
+
+// ── Pick product ──
+function pick(name) {
+  picked = name;
+  si.value = name;
+  cb.classList.add('visible');
+  dd.classList.remove('open');
+  show();
+}
+
+// ── Set type ──
+function setType(btn) {
+  document.querySelectorAll('.t-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  monType = btn.dataset.t;
+  show();
+}
+
+// ── Show result ──
+function show() {
+  if (!picked || !IMG[picked] || !IMG[picked][monType]) {
+    document.getElementById('emptyEl').style.display = '';
+    document.getElementById('contentEl').style.display = 'none';
+    return;
+  }
+
+  document.getElementById('emptyEl').style.display = 'none';
+  const c = document.getElementById('contentEl');
+  c.style.display = '';
+  c.className = 'fade-up';
+
+  document.getElementById('rName').textContent = picked;
+
+  const bg = document.getElementById('rBadge');
+  bg.className = monType === '전화' ? 'badge badge-tel' : 'badge badge-emo';
+  bg.textContent = monType === '전화' ? '📞 전화' : '📱 E-모니터링';
+
+  // Reset zoom
+  zoom = 100;
+  updZoom();
+
+  // Load with spinner
+  const img = document.getElementById('rImg');
+  const ld = document.getElementById('loader');
+  ld.classList.add('show');
+
+  const tmp = new Image();
+  tmp.onload = () => { img.src = tmp.src; ld.classList.remove('show'); };
+  tmp.onerror = () => { ld.classList.remove('show'); };
+  tmp.src = IMG[picked][monType];
+
+  // Scroll to result
+  document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ── Zoom ──
+function zIn() { zoom = Math.min(zoom + 25, 300); updZoom(); }
+function zOut() { zoom = Math.max(zoom - 25, 50); updZoom(); }
+function updZoom() {
+  document.getElementById('rImg').style.width = zoom + '%';
+  document.getElementById('zLv').textContent = zoom + '%';
+}
+
+// ── Modal ──
+function openModal() {
+  const s = document.getElementById('rImg').src;
+  if (!s) return;
+  document.getElementById('mImg').src = s;
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+// ── Download image ──
+function downloadImg() {
+  if (!picked || !IMG[picked] || !IMG[picked][monType]) return;
+
+  const imgUrl = IMG[picked][monType];
+  const typeSuffix = monType === '전화' ? '_전화' : '_E모니터링';
+  const fileName = picked.replace(/\s/g, '_') + typeSuffix + '.jpg';
+
+  // Method: fetch → blob → download link
+  fetch(imgUrl)
+    .then(res => res.blob())
+    .then(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(picked + ' (' + monType + ')');
+    })
+    .catch(() => {
+      // Fallback: open image in new tab for manual save
+      const a = document.createElement('a');
+      a.href = imgUrl;
+      a.download = fileName;
+      a.target = '_blank';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast(picked + ' (' + monType + ')');
+    });
+}
+
+function showToast(name) {
+  const toast = document.getElementById('dlToast');
+  document.getElementById('dlToastMsg').textContent = name + ' 저장 완료!';
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ── Keyboard nav in dropdown ──
+let kbIdx = -1;
+si.addEventListener('keydown', e => {
+  const items = dd.querySelectorAll('.p-item');
+  if (!items.length) return;
+
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    kbIdx = Math.min(kbIdx + 1, items.length - 1);
+    items.forEach(i => i.style.background = '');
+    items[kbIdx].style.background = 'var(--green-light)';
+    items[kbIdx].scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    kbIdx = Math.max(kbIdx - 1, 0);
+    items.forEach(i => i.style.background = '');
+    items[kbIdx].style.background = 'var(--green-light)';
+    items[kbIdx].scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Enter' && kbIdx >= 0 && kbIdx < items.length) {
+    e.preventDefault();
+    items[kbIdx].click();
+    kbIdx = -1;
+  } else {
+    kbIdx = -1;
+  }
+});
+</script>
+</body>
+</html>
